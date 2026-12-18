@@ -10,8 +10,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python checks.py
-      - run: python gate.py eval/base/summary.json eval/candidate/summary.json --report gate_report.md
+      - run: python ci.py eval/base/summary.json eval/candidate/summary.json --report gate_report.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
