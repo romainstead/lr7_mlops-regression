@@ -1,6 +1,7 @@
 """Model-free comparison of committed regression summaries."""
 import argparse
 import json
+import os
 from pathlib import Path
 from statistics import median
 
@@ -61,12 +62,19 @@ def evaluate(base, cand):
         return {"status": "ERROR", "reasons": [str(exc)]}
 
 
-def dashboard(base, cand, result):
+def dashboard(base, cand, result, report_path=None):
+    root = Path(__file__).resolve().parent
+
+    def relative(path):
+        if report_path is None:
+            return path
+        return os.path.relpath(root / path, Path(report_path).resolve().parent).replace(os.sep, "/")
+
     lines = [f"# Регрессионный гейт — {result['status']}", "", *[f"- {r}" for r in result["reasons"]]]
     if result["status"] == "ERROR":
         return "\n".join(lines)+"\n"
     lines += ["", f"База {base['version']} ({base['run_id']}), кандидат {cand['version']} ({cand['run_id']}).",
-              f"Манифесты: {base['manifest']} / {cand['manifest']}.",
+              f"Манифесты: [{base['version']}]({relative(base['manifest'])}) / [{cand['version']}]({relative(cand['manifest'])}).",
               f"Успешность: {result['base_success']}/{result['n']} → {result['candidate_success']}/{result['n']}.",
               f"Защищаемые задачи: {', '.join(result['protected']) or 'нет'}.",
               f"Падение остальных в эквиваленте задач: {result['other_drop']:.2f}.", "",
@@ -82,7 +90,10 @@ def dashboard(base, cand, result):
             traces = []
             for role, src in (("base",base),("candidate",cand)):
                 for rr in src["tasks"][t]:
-                    traces.append(f"{role} {rr['repeat']}: {int(rr['success'])}, [{rr.get('trace_id','—')}]({rr.get('trace','#')})")
+                    link = rr.get("trace", "#")
+                    if report_path is not None and link != "#":
+                        link = relative(str(Path(src["manifest"]).parent / link))
+                    traces.append(f"{role} {rr['repeat']}: {int(rr['success'])}, [{rr.get('trace_id','—')}]({link})")
             lines += [f"- {t} — " + "; ".join(traces)]
         if not tasks:
             lines += ["Нет."]
@@ -102,6 +113,6 @@ if __name__ == "__main__":
         base, cand = {}, {}
         result = {"status": "ERROR", "reasons": [str(exc)]}
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(dashboard(base, cand, result), encoding="utf-8")
+    args.report.write_text(dashboard(base, cand, result, args.report), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False))
     raise SystemExit(1 if result["status"] in ("FAIL", "ERROR") else 0)

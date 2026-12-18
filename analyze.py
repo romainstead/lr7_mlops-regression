@@ -85,7 +85,7 @@ def generate():
         cand = read(dest/"summary.json")
         result = evaluate(base,cand)
         statuses[name] = result
-        (dest / "dashboard.md").write_text(dashboard(base,cand,result), encoding="utf-8")
+        (dest / "dashboard.md").write_text(dashboard(base,cand,result,dest/"dashboard.md"), encoding="utf-8")
         lines += [f"## {name}: {result['status']}", "", f"Серия {cand['run_id']}. Дашборд: eval/{name}/dashboard.md.",
                   f"База {base['run_id']}: {result['base_success']}/{result['n']}. Кандидат {result['candidate_success']}/{result['n']}.",
                   f"Защищаемые: {result['protected']}. Потери: {result['lost']}. Новые: {result['gained']}. Причина: {result['reasons']}.",
