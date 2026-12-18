@@ -5,3 +5,4 @@ runs/
 mlflow/
 *-artifacts.zip
 gate_report.md
+mlruns/
