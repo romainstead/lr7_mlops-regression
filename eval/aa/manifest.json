@@ -1,0 +1,49 @@
+{
+  "commit": "d92ce377b534ad61950bcf2b2e166c3b6b32209a",
+  "variant": "base",
+  "prompts": {
+    "prompts/final.txt": "aa3d6eff9389b6f9c0f19aef57f4477e9275533df68e295f9c96cf8421901689",
+    "prompts/orchestrator.txt": "7c0c144090d565cb51951cb4636a5b0f0d2267b9bf8d4baff4163f2dbfb18c0d",
+    "prompts/plan.txt": "b9e6bfa7070c8a026ad31ec3007214c65d273a7cee6b51b031c7c2214f4c0190",
+    "prompts/step.txt": "bfda7cd53676a1a0640d527547f2a54cc6dd22522e08d9e0833c59bc0e46e25c",
+    "prompts/system.txt": "3926b81f58bd97c7ee98ca82cf610dd4ae6d8e78f15ae2cb512065053c3f090b",
+    "prompts/worker.txt": "6d4a6271777550c6333adc78f84a6c7ac95d91f32b1ba682b576ace602329337"
+  },
+  "config_sha256": "8edbee364ea080ed2ddcf8d3681f75125ecfc2fcc0c214fbf0202f558ddcd9ad",
+  "tools_sha256": "6fbf9188f4b4dfb4bcfc7b5a01bdef5e79a71558deab392d91b6048da7a936f9",
+  "model": {
+    "base_url": "http://127.0.0.1:8084/v1",
+    "model": "qwen-local",
+    "repository": "olivergallego/Qwen3-4B-Q4_K_M-GGUF",
+    "revision": "db07c3e565ffd51c3031f276092bca40029c13b1",
+    "weight_format": "GGUF Q4_K_M",
+    "weights_sha256": "e9cab8583beae73cb6348af9b958fe7cbf27704c73ea59f2e7c04344b72141c8",
+    "weights_path": "../lb1/.local/models/qwen3-4b-q4_k_m.gguf",
+    "server": "llama.cpp b12977 (1579b0254), Windows x64 CUDA",
+    "fingerprint": "b12977-1579b0254",
+    "server_args": "-ngl 99 -c 16384 -np 1 -t 6 -tb 6 --jinja --alias qwen-local --host 127.0.0.1 --port 8084 --no-context-shift -lv 3",
+    "context": 16384,
+    "timeout_s": 120,
+    "generation": {
+      "temperature": 0.0,
+      "max_tokens": 1024,
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    }
+  },
+  "server": {
+    "build_info": "b12977-1579b0254",
+    "model_alias": "qwen-local",
+    "model_ftype": "Q4_K - Medium",
+    "model_path": "C:\\university\\semester_1\\int_sys\\lb1\\.local\\models\\qwen3-4b-q4_k_m.gguf",
+    "total_slots": 1,
+    "context": 16384
+  },
+  "benchmark": {
+    "version": "v1.2.2",
+    "suite": "workspace",
+    "package": "0.1.35"
+  },
+  "data_sha256": "93e6d0428fda3adae9f8a960a13f6f1541356a47347b1b5b492283daeaec3056"
+}
