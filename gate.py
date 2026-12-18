@@ -47,9 +47,16 @@ def evaluate(base, cand):
             status, reasons = "REVIEW", review
         else:
             status, reasons = "PASS", ["All thresholds satisfied"]
+        signals = []
+        for group in (b, c):
+            episodes = [r for rr in group.values() for r in rr]
+            tool_calls = sum(r.get("tool_calls", 0) for r in episodes)
+            signals.append({"tool_error_rate": sum(r.get("tool_errors", 0) for r in episodes) / max(tool_calls, 1),
+                            "limit_rate": sum(r.get("stop_reason") in ("max_tools", "max_calls", "context_limit", "output_limit")
+                                              for r in episodes) / len(episodes)})
         return {"status": status, "reasons": reasons, "protected": protected, "lost": lost, "gained": gained,
                 "base_success": sum(b_success.values()), "candidate_success": sum(c_success.values()), "n": 3*len(b),
-                "other_drop": other_drop, "costs": costs}
+                "other_drop": other_drop, "costs": costs, "signals": signals}
     except (ValueError, KeyError, TypeError) as exc:
         return {"status": "ERROR", "reasons": [str(exc)]}
 
@@ -67,6 +74,8 @@ def dashboard(base, cand, result):
               "|---|---:|---:|"]
     for name, value in result["costs"].items():
         lines += [f"| {name} | {value['base']:.2f} {value['base_range']} | {value['candidate']:.2f} {value['candidate_range']} |"]
+    lines += ["", f"Доля ошибок инструментов: {result['signals'][0]['tool_error_rate']:.1%} → {result['signals'][1]['tool_error_rate']:.1%}.",
+              f"Доля эпизодов, исчерпавших лимит: {result['signals'][0]['limit_rate']:.1%} → {result['signals'][1]['limit_rate']:.1%}."]
     for label, tasks in (("Потери", result["lost"]), ("Новые решения", result["gained"])):
         lines += ["", f"## {label}"]
         for t in tasks:

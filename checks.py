@@ -74,6 +74,9 @@ def checks():
             outcomes[i][t] = [bool(u)]*3
     negative = evaluate(fixture(outcomes[0]), fixture(outcomes[1]))
     assert negative["status"] == "FAIL" and negative["lost"]
+    dump(ROOT / ".local/negative_base.json", fixture(outcomes[0]))
+    dump(ROOT / ".local/negative_candidate.json", fixture(outcomes[1]))
+    dump(ROOT / ".local/pass_fixture.json", base)
     init_tracing()
     trace = episode(config, entry("checks", "user_task_0", tracing=True), suite, ScriptedClient(), factory)
     stored = mlflow.get_trace(trace["trace_id"])

@@ -50,9 +50,15 @@ def summary(directory, name):
                   "output_tokens", "total_tokens", "max_input_tokens", "elapsed_s", "tool_errors", "stop_reason", "trace_id")}
         record["trace"] = f"../../runs/{directory.name}/{r['trace']}"
         tasks.setdefault(r["task_id"], []).append(record)
+    check_path = ROOT / ".local/checks.json"
+    check_result = read(check_path) if check_path.exists() else {}
+    checks_passed = (check_result.get("synthetic") == ["FAIL", "REVIEW", "ERROR", "PASS"]
+                     and check_result.get("negative_control", {}).get("status") == "FAIL"
+                     and bool(check_result.get("team_trace_id")))
     result = {"version": name, "manifest": f"eval/{name}/manifest.json", "manifest_sha256": digest(version_manifest),
               "run_id": directory.name, "benchmark": config["benchmark"], "data_sha256": metadata["data_sha256"],
-              "tasks": tasks, "checks_passed": True}
+              "tasks": tasks, "checks_passed": checks_passed,
+              "checks_sha256": digest(check_result) if check_result else None}
     dump(destination / "summary.json", result)
     return result
 
