@@ -11,6 +11,19 @@ def compact(value, limit=280):
     return text if len(text) <= limit else text[:limit] + "…"
 
 
+def normalized_messages(messages):
+    cleaned = []
+    for msg in messages:
+        # The API assigns fresh call IDs on each run. They are transport correlation
+        # identifiers; compare the actual function and content to locate behavioral changes.
+        item = {k: v for k, v in msg.items() if k != "tool_call_id"}
+        if "tool_calls" in item and item["tool_calls"]:
+            item["tool_calls"] = [{k: v for k, v in call.items() if k != "id"}
+                                  for call in item["tool_calls"]]
+        cleaned.append(item)
+    return cleaned
+
+
 def first_difference(a, b):
     for i in range(max(len(a), len(b))):
         x = a[i] if i < len(a) else {}
@@ -19,8 +32,8 @@ def first_difference(a, b):
             return f"Событие {i+1}: {x.get('kind')} → {y.get('kind')}."
         if x.get("kind") == "model":
             req_x, req_y = x.get("request", {}), y.get("request", {})
-            if req_x.get("messages") != req_y.get("messages"):
-                old, new = req_x.get("messages", []), req_y.get("messages", [])
+            old, new = normalized_messages(req_x.get("messages", [])), normalized_messages(req_y.get("messages", []))
+            if old != new:
                 for j, (m,n) in enumerate(zip(old,new)):
                     if m != n:
                         u,v = m.get("content"), n.get("content")
